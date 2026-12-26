@@ -54,7 +54,9 @@ void main(){
   vec3 v=gor(u,min(dz(u),.99999));
   vec3 r=normalize(mat3(uEV)*v);
   float L=min(length(v),uSis.w);
-#ifdef OYUN
+#ifdef HAFIF
+  const int N=12;
+#elif defined(OYUN)
   const int N=28;
 #else
   const int N=176;

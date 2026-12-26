@@ -96,7 +96,7 @@ export class Motor {
     const M = (f, ek = {}) => new THREE.ShaderMaterial({ defines: oyun ? { OYUN: 1 } : {}, uniforms: { ...u, ...ek }, vertexShader: TAM, fragmentShader: ORT + f, depthTest: false, depthWrite: false });
     this.sc = new THREE.Scene(); this.qd = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.qd.frustumCulled = false; this.sc.add(this.qd); this.k0 = new THREE.Camera();
     this.mAO = M(kapanma);
-    this.mSis = M(atmosfer);
+    this.mSis = M(atmosfer); this.mSisH = M(atmosfer); this.mSisH.defines = { OYUN: 1, HAFIF: 1 }; this.hafif = false;
     this.mBir = M(birlestir);
     this.mTAA = M(hiz+` vec3 yc(vec3 c){ return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25))); } vec3 cy(vec3 c){ return vec3(c.x+c.y-c.z,c.x+c.z,c.x-c.y-c.z); } vec3 tk(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 tg(vec3 c){ return c/max(1e-3,1.-max(c.r,max(c.g,c.b))); }
 vec3 kat(vec2 uv){ vec2 s=1./uP, p=uv*s, c=floor(p-.5)+.5, f=p-c, w0=f*(-.5+f*(1.-.5*f)), w1=1.+f*f*(-2.5+1.5*f), w2=f*(.5+f*(2.-1.5*f)), w3=f*f*(-.5+.5*f), w12=w1+w2, a=(c-1.)*uP, b=(c+2.)*uP, m=(c+w2/w12)*uP; vec3 r=texture2D(tB,vec2(m.x,a.y)).rgb*w12.x*w0.y+texture2D(tB,vec2(a.x,m.y)).rgb*w0.x*w12.y+texture2D(tB,m).rgb*w12.x*w12.y+texture2D(tB,vec2(b.x,m.y)).rgb*w3.x*w12.y+texture2D(tB,vec2(m.x,b.y)).rgb*w12.x*w3.y; return max(r/(w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y),0.); }
@@ -156,7 +156,7 @@ a=modelMatrix*p; b=uM0*p;
 vA=uVP*a; vB=uVP0*b; gl_Position=projectionMatrix*viewMatrix*a; }`, fragmentShader: 'varying vec4 vA,vB; void main(){ gl_FragColor=vec4((vB.xy/vB.w-vA.xy/vA.w)*.5,0.,1.); }' });
     for (const [m, e] of par) { const eski = m.onBeforeRender; m.onBeforeRender = (r, s, k, g, ml) => { if (ml === mal) { u.uM0.value.copy(e); mal.uniformsNeedUpdate = true; } }; }
     this.har = { D, u, mal, t, par, rt: new THREE.WebGLRenderTarget(this.W, this.H, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }) }; this.u.tHiz.value = this.har.rt.texture; }
-  hizCiz(sahne, kam, P0) { const H = this.har, r = this.r, giz = []; H.u.uVP.value.copy(P0).multiply(kam.matrixWorldInverse); for (const c of sahne.children) if (c !== H.D.kok && c.visible && !c.isLight) { c.visible = false; giz.push(c); } const g = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; sahne.overrideMaterial = H.mal; r.setRenderTarget(H.rt); r.setClearColor(0, 0); r.clear(); if (H.D.kok.visible) { H.D.hafif(true); r.render(sahne, kam); H.D.hafif(false); } sahne.overrideMaterial = null; r.shadowMap.autoUpdate = g; for (const c of giz) c.visible = true;
+  hizCiz(sahne, kam, P0) { const H = this.har, r = this.r, giz = []; H.u.uVP.value.copy(P0).multiply(kam.matrixWorldInverse); for (const c of sahne.children) if (c !== H.D.kok && c.visible && !c.isLight) { c.visible = false; giz.push(c); } const g = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; sahne.overrideMaterial = H.mal; r.setRenderTarget(H.rt); r.setClearColor(0, 0); r.clear(); if (H.D.kok.visible && !H.D.sade) { H.D.hafif(true); r.render(sahne, kam); H.D.hafif(false); } sahne.overrideMaterial = null; r.shadowMap.autoUpdate = g; for (const c of giz) c.visible = true;
     const b = H.D.isk.boneMatrices; H.t.image.data.set(b.subarray(0, H.D.isk.bones.length * 16)); H.t.needsUpdate = true; for (const [m, e] of H.par) e.copy(m.matrixWorld); }
   hedefler(W, H) { // cozunurluge bagli her sey; boyut() ile yeniden kurulur
     this.W = W; this.H = H; const w2 = W >> 1, h2 = H >> 1, rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, ...o });
@@ -172,7 +172,7 @@ vA=uVP*a; vB=uVP0*b; gl_Position=projectionMatrix*viewMatrix*a; }`, fragmentShad
     r.setRenderTarget(this.sahneRT); r.clear(); r.render(sahne, kam); this.ucgen = r.info.render.triangles; this.cagri = r.info.render.calls;
     if (gunes) { g.uGM.value.copy(gunes.shadow.matrix); g.uGun.value.copy(gunes.position).sub(gunes.target.position).normalize(); g.uGunR.value.copy(gunes.color).multiplyScalar(gunes.intensity); }
     if (gunes2) { g.uGM2.value.copy(gunes2.shadow.matrix); g.tG2.value = gunes2.shadow.map.texture; g.uIki.value = 1; }
-    this.gec1(this.mAO, this.ao); if (this.sis) this.gec1(this.mSis, this.sisRT, { tG: gunes.shadow.map.texture }); else { r.setRenderTarget(this.sisRT); r.setClearColor(0, 1); r.clear(); }
+    if (this.hafif) { r.setRenderTarget(this.ao); r.setClearColor(0xffffff, 1); r.clear(); } else this.gec1(this.mAO, this.ao); if (this.sis) this.gec1(this.hafif ? this.mSisH : this.mSis, this.sisRT, { tG: gunes.shadow.map.texture }); else { r.setRenderTarget(this.sisRT); r.setClearColor(0, 1); r.clear(); }
     this.gec1(this.mBir, this.bir, { tR: this.sahneRT.texture, tA: this.ao.texture, tS: this.sisRT.texture });
     if (this.on) { r.autoClear = false; r.setRenderTarget(this.bir); r.render(this.on, kam); r.autoClear = true; }
     if (this.har) this.hizCiz(sahne, kam, P0);

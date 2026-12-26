@@ -1,11 +1,11 @@
 // Orman sahnesi: isik, sis, yaklasma ani, serbest bakis ve yurume
 import * as THREE from 'three'; import { Motor, cekici } from './motor.js'; import { dinoKur, DU } from './dino.js'; import { ormanKur, agacYer, tohum, OU, zemin, yol, SU, VAR, KUTUK, SINIR } from './orman.js'; import { kutuKur } from './kutu.js'; import { avciKur, izleKafa, KAP_SN } from './avci.js'; import { oyuncuKur, SES } from './oyuncu.js'; import { yolBul } from './yolbul.js'; import { fisekYerleri, BASLA, DINO_BASLA } from './gorev.js'; import { K } from '../yapim/govde.mjs';
-import { havada } from './hava.js'; import { onDerle } from './derle.js';
+import { havada } from './hava.js'; import { onDerle, ucuzla } from './derle.js';
 const IZ0 = Array.from({ length: 8 }, (_, i) => { const z = 3.5 + i * 1.75, s = i % 2 ? .26 : -.26; return [yol(z) + s + 1.35, z, Math.PI + .1, .62]; }); // eski gecisten kalan izler
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), kar = THREE.MathUtils.lerp, kis = THREE.MathUtils.clamp, S = (x, a, b) => { const t = kis((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-export async function sahneKur(W, H, kanvas, oyun = false) { // oyun: hafif cevre ve ayna; degilse sinema ayari
+export async function sahneKur(W, H, kanvas, oyun = false, zayif = false) { // oyun: hafif cevre ve ayna; degilse sinema ayari
   const m = new Motor(W, H, kanvas, oyun), s = new THREE.Scene(), kam = new THREE.PerspectiveCamera(52, W / H, .06, 220), gunYon = V(.69, .305, .72).normalize();
-  const y = document.getElementById('y'); try { await onDerle(m.r.getContext(), o => { if (y) y.textContent = `Orman kuruluyor… %${Math.floor(o * 100)}`; }); } catch (e) { console.warn('on derleme atlandi:', e.message); }
+  if (zayif) ucuzla(m.r.getContext()); const y = document.getElementById('y'); try { await onDerle(m.r.getContext(), o => { if (y) y.textContent = `Orman kuruluyor… %${Math.floor(o * 100)}`; }); } catch (e) { console.warn('on derleme atlandi:', e.message); }
   const FY = fisekYerleri(yolBul({ agac: agacYer(tohum()), kutuk: KUTUK, sinir: SINIR })), O = ormanKur(m.r, gunYon, !oyun, FY.map(f => [f.x, f.z])); s.add(O.kok); const D = await dinoKur(m.r); s.add(D.kok); m.hareketli(D);
   // isik 0: gunes + duragan orman golgesi (bir kez cizilir). isik 1: yalniz dinozor golgesi (her kare)
   const g0 = new THREE.DirectionalLight(new THREE.Color(1, .58, .265), 9.5), g1 = new THREE.DirectionalLight(0x000000, 1); const kur = (l, b, boy, d) => { l.castShadow = true; l.shadow.mapSize.set(boy, boy); const c = l.shadow.camera; c.left = c.bottom = -b; c.right = c.top = b; c.near = 1; c.far = d; l.shadow.bias = -.00019; l.shadow.normalBias = .02; s.add(l, l.target); };
@@ -192,10 +192,11 @@ export async function sahneKur(W, H, kanvas, oyun = false) { // oyun: hafif cevr
   suM.needsUpdate=true;
   const yansit = () => { kam.updateMatrixWorld(); kam.updateProjectionMatrix(); yB.set(0, 0, -1).transformDirection(kam.matrixWorld); yK.position.copy(kam.position); yK.position.y = 2 * SU - kam.position.y; yK.up.set(0, 1, 0).transformDirection(kam.matrixWorld); yK.up.y *= -1; yK.lookAt(yK.position.x + yB.x, yK.position.y - yB.y, yK.position.z + yB.z); yK.updateMatrixWorld(); yK.projectionMatrix.copy(kam.projectionMatrix); yK.projectionMatrixInverse.copy(kam.projectionMatrixInverse); OU.uYanM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(yK.projectionMatrix).multiply(yK.matrixWorldInverse);
     const go = O.gizli.map(q => q.visible); for (const q of O.gizli) q.visible = false; O.ayna(true); g1.shadow.autoUpdate = true; m.r.setRenderTarget(yRT); m.r.setClearColor(0, 0); m.r.clear(); if (D.kok.visible) D.hafif(true); m.r.render(s, yK); if (D.kok.visible) D.hafif(false); O.ayna(false); O.gizli.forEach((q, i) => { q.visible = go[i]; }); g1.shadow.autoUpdate = false; O.suU.uSR.value.copy(m.u.uSisR.value); O.suU.uSU.value.copy(m.u.uSisU.value).multiplyScalar(1.55); O.suU.uGR.value.copy(g0.color).multiplyScalar(g0.intensity); };
-  const ciz = () => { gok.position.copy(kam.position); O.gorun(kam.position.x, kam.position.z); if (!oyun || !(OU.uKare.value & 1) || m.u.uIlk.value) yansit(); /* oyunda ayna iki karede bir: su, aynanin kendi kamerasiyla okur */  OU.uKare.value++; g0.shadow.radius = 1.4 + (OU.uKare.value % 16) * .001; m.ciz(s, kam, g0, t, g1); };
+  const ciz = () => { gok.position.copy(kam.position); O.gorun(kam.position.x, kam.position.z); D.sade = O.sade.v && D.kok.visible && P.bas.distanceTo(kam.position) > 7; D.hafif(false); if (!oyun || !(OU.uKare.value & (O.sade.v ? 3 : 1)) || m.u.uIlk.value) yansit(); /* oyunda ayna iki (hafif ayarda dort) karede bir: su, aynanin kendi kamerasiyla okur */  OU.uKare.value++; g0.shadow.radius = 1.4 + (OU.uKare.value % 16) * .001; m.ciz(s, kam, g0, t, g1); };
   const izle = dt => { if (A.hal !== 'kap') izleKafa(dt, D, kam, oy, A.yakin); };
   const uz = () => { OU.uKamK.value.copy(kam.position); zU.uKK.value.copy(kam.position); };
   basla(); kamera(); { const k = new THREE.WebGLRenderTarget(16, 16); O.isit(() => { m.r.setRenderTarget(k); m.r.render(s, kam); m.r.setRenderTarget(null); }); k.dispose(); }
   const boyut = (w, h) => { kam.aspect = w / h; kam.updateProjectionMatrix(); m.boyut(w, h); yRT.setSize(w / AY | 0, h / AY | 0); zU.uB.value.set(w, h); };
-  return { G, suda, at, kalan, tekrar, boyut, gunAyar, A, uz, m, s, kam, D, P, O, oy, adim, ciz, izle, basla, kamera, g0, g1, sure: () => t };
+  const hafif = v => { O.sade.v = m.hafif = v; O.zeminSade(v); O.seyrelt(v); }; // zayif kart: sade bitkiler, uzakta sade dinozor, ucuz sis
+  return { hafif, G, suda, at, kalan, tekrar, boyut, gunAyar, A, uz, m, s, kam, D, P, O, oy, adim, ciz, izle, basla, kamera, g0, g1, sure: () => t };
 }

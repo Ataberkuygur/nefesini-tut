@@ -169,7 +169,7 @@ export function ormanKur(rend, gunYon, sinema = true, FIS = []) {
   for (let i = 0; i < 9000 && egr2.length < 1500 * cog; i++) { let x, z; if (rs() < .45) { const a = ic[Math.floor(rs() * ic.length)], f = rs() * 6.283, r = a[2] * (1.5 + 1.8 * rs()) + .2; x = a[0] + Math.sin(f) * r; z = a[1] + Math.cos(f) * r; } else { x = (rs() - .5) * 64; z = -12 + rs() * 78; } const d = Math.abs(x - yol(z)); if (d < 2.5 || Math.hypot(x, z) < 2 || gur(x * .21 + 11, 3, z * .21) < -.12 + .22 * rs() || !bosmu(x, z, 1.35) || fisekU(x, z)) continue; ekE(x, z, .35 + .75 * rs() * rs() + .1, egr2); }
   const aoT = new THREE.DataTexture(Uint8Array.from({ length: AB * AB * 4 }, (_, i) => i % 4 === 0 ? yerAO[i >> 2] * 255 : 255), AB, AB); aoT.magFilter = aoT.minFilter = THREE.LinearFilter; aoT.needsUpdate = true; const uAO = { tYer: { value: aoT } }, YER = `uniform sampler2D tYer; float yerG(vec2 p){ return texture2D(tYer,vec2((p.x+50.)/100.,(p.y+20.)/100.)).r; }`;
   // ---- zemin
-  { const N = 480, A = new Ag(), f = (t, a, b, m) => { const s = t * 2 - 1; return m + Math.sign(s) * Math.pow(Math.abs(s), 1.9) * (s < 0 ? m - a : b - m); }; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = f(i / N, -75, 75, 0), z = f(j / N, -45, 125, 9), e = .06, y = zemin(x, z), n = V(zemin(x - e, z) - zemin(x + e, z), 2 * e, zemin(x, z - e) - zemin(x, z + e)).normalize(); A.nokta(V(x, y, z), n, x, z); }
+  let zeminSade; { const N = 480, A = new Ag(), f = (t, a, b, m) => { const s = t * 2 - 1; return m + Math.sign(s) * Math.pow(Math.abs(s), 1.9) * (s < 0 ? m - a : b - m); }; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = f(i / N, -75, 75, 0), z = f(j / N, -45, 125, 9), e = .06, y = zemin(x, z), n = V(zemin(x - e, z) - zemin(x + e, z), 2 * e, zemin(x, z - e) - zemin(x, z + e)).normalize(); A.nokta(V(x, y, z), n, x, z); }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; A.i.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
     const m = mal({ u: { ...uAO, tT: { value: T.toprak }, tO: { value: T.ortu } }, fd: `uniform sampler2D tT,tO; ${YER} float yolX(float z){ return 1.2+2.6*sin(z*.075+.4)*smoothstep(2.,22.,z); }`, f: `
 vec2 p=vW.xz; float ao=yerG(p); float dy=abs(p.x-yolX(p.y)); float k1=f3(vec3(p*.55,1.)), k2=f3(vec3(p*2.3,4.)), k3=f3(vec3(p*9.,7.)), k0=n3(vec3(p*.13,21.));
@@ -193,19 +193,22 @@ vec3 pu=dFdx(vW), pv=dFdy(vW);
 float kab=.026*izk-.06*iz;
 vec3 du=cross(pv,gN), dv=cross(gN,pu);
 float det=dot(pu,du);
-gN=normalize(max(abs(det),1e-8)*gN-sign(det)*(dFdx(kab)*du+dFdy(kab)*dv));` }); const M = new THREE.Mesh(A.geo(), m); M.receiveShadow = true; M.frustumCulled = false; kok.add(M); }
+gN=normalize(max(abs(det),1e-8)*gN-sign(det)*(dFdx(kab)*du+dFdy(kab)*dv));` }); const M = new THREE.Mesh(A.geo(), m); M.receiveShadow = true; M.frustumCulled = false; kok.add(M);
+    const I2 = []; for (let j = 0; j < N; j += 2) for (let i = 0; i < N; i += 2) { const a = j * (N + 1) + i, b = a + 2 * (N + 1); I2.push(a, b, a + 2, a + 2, b, b + 2); } const ince = M.geometry.index, kaba = new THREE.Uint32BufferAttribute(I2, 1); zeminSade = v => M.geometry.setIndex(v ? kaba : ince); }
   // ---- cogaltma: hucrelere bolunur, uzakliga gore sade ag ya da gizli
   // Gövde, budak yosunu ve sarmaşık aynı dönüşü paylaşır.
   const donus = new WeakMap();
   const mat = l => { const aci = l.ry ?? rs() * 6.28; if (!donus.has(l)) donus.set(l, aci); const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(l.rx || 0, donus.get(l), l.rz || 0, 'YXZ')); return new THREE.Matrix4().compose(V(l.x, l.y, l.z), q, typeof l.s === 'number' ? V(l.s, l.s, l.s) : l.s); };
   const orn = (geo, m, L, { gm = null, golge = true, gsay = 1, uz = null, hucre = 12, yan = false, alici = true } = {}) => { if (!sinema) hucre *= OCAR; const G = Array.isArray(geo) ? geo : [geo], K = new Map(); for (const l of L) { const a = uz ? Math.floor(l.x / hucre) + ',' + Math.floor(l.z / hucre) : 'h'; (K.get(a) || K.set(a, []).get(a)).push(l); }
     for (const P of K.values()) { const Mt = P.map(mat), M = G.map(g0 => { const g = new THREE.BufferGeometry(); for (const q in g0.attributes) g.setAttribute(q, g0.attributes[q]); g.setIndex(g0.index); if (!g0.boundingSphere) g0.computeBoundingSphere(); g.boundingSphere = g0.boundingSphere; const I = new THREE.InstancedMesh(g, m, P.length); /* her hucreye ayri kabuk, ortak veri: VAO yeniden baglanmaz */ Mt.forEach((q, i) => I.setMatrixAt(i, q)); I.userData.gsay = Math.max(1, Math.round(P.length * gsay)); I.receiveShadow = alici; I.castShadow = golge; if (gm) I.customDepthMaterial = gm; if (!uz) I.frustumCulled = false; I.matrixAutoUpdate = false; I.computeBoundingSphere(); kok.add(I); return I; }); if (golge) golgeli.push(M[Math.min(1, M.length - 1)]); if (yan) yansiyan.push(M[M.length - 1]); else gizli.push(...M);
-      if (uz) { const x = P.reduce((a, l) => a + l.x, 0) / P.length, z = P.reduce((a, l) => a + l.z, 0) / P.length, r = Math.max(...P.map(l => Math.hypot(l.x - x, l.z - z))); hucreler.push({ x, z, r, M, yan, uz: uz.map(u => u * (sinema ? 1.35 : .72)) }); M.forEach((q, i) => { q.visible = i === Math.min(1, M.length - 1); }); } } };
+      if (uz) { const x = P.reduce((a, l) => a + l.x, 0) / P.length, z = P.reduce((a, l) => a + l.z, 0) / P.length, r = Math.max(...P.map(l => Math.hypot(l.x - x, l.z - z))); hucreler.push({ x, z, r, M, yan, ince: !gm && uz[uz.length - 1] <= 42, uz: uz.map(u => u * (sinema ? 1.35 : .72)) }); M.forEach((q, i) => { q.visible = i === Math.min(1, M.length - 1); }); } } };
   // acilista butun aglar bir kez karta yuklenir: oynarken ilk gorunuste takilma olmaz
   const isit = f => { const L = hucreler.flatMap(h => h.M), g = L.map(m => m.visible); L.forEach(m => { m.visible = true; m.frustumCulled = false; }); f(); L.forEach((m, i) => { m.visible = g[i]; m.frustumCulled = true; }); };
   // aynada yalniz sade bicimler cizilir
   const ayna = ac => { for (const h of hucreler) if (h.yan) { if (ac) { h.go = h.M.map(m => m.visible); const v = h.go.some(q => q); h.M.forEach((m, i) => { m.visible = v && i === h.M.length - 1; }); } else h.M.forEach((m, i) => { m.visible = h.go[i]; }); } };
-  const gorun = (x, z) => { for (const h of hucreler) { const d = Math.hypot(h.x - x, h.z - z) - h.r * .7; let k = h.uz.findIndex(u => d < u); for (let i = 0; i < h.M.length; i++) h.M[i].visible = i === k; } };
+  // hafif ayar: ince otlarin yarisi (egreltiler kalir, oyuncu onlarin arkasina saklanir)
+  const seyrelt = v => { for (const h of hucreler) if (h.ince) for (const m of h.M) m.count = Math.ceil(m.instanceMatrix.count * (v ? .5 : 1)); };
+  const sade = { v: false }, gorun = (x, z) => { for (const h of hucreler) { const d = Math.hypot(h.x - x, h.z - z) - h.r * .7, n = h.uz.length - 1; let k = sade.v ? (d < h.uz[n] * (h.uz[n] > 100 ? 1 : .6) ? n : -1) : h.uz.findIndex(u => d < u); for (let i = 0; i < h.M.length; i++) h.M[i].visible = i === k; } };
   // Gövdenin ekseni yatık kütükte de yerel Y. Doku çevrede tam tur kapanır.
   const kabukM = (R, ek = '') => mal({
     u: { tK: { value: T.kabuk }, tL: { value: T.levha }, tT: { value: T.toprak } },
@@ -405,5 +408,5 @@ void main(){ vec2 p=vW.xz; float yy=texture2D(tYuk,vec2((p.x+40.)/80.,(p.y+16.)/
  float kiy=smoothstep(0.,.038,dr); vec3 son=(rf*fr+ic*alf*(1.-fr))*kiy; float A=clamp(fr+alf*(1.-fr),0.,1.)*kiy; son+=uSU*kop*.20; A=max(A,min(1.,kop*.5)); gl_FragColor=vec4(son/max(A,.02)*(A>.02?1.:0.),A); }` })); su.frustumCulled = false; su.renderOrder = 5; kok.add(su); gizli.push(su);
   // ---- havada zerreler
   const zer = (() => { const n = sinema ? 3600 : 2600, p = new Float32Array(n * 3), a = new Float32Array(n); for (let i = 0; i < n; i++) { p[i * 3] = rs(); p[i * 3 + 1] = rs(); p[i * 3 + 2] = rs(); a[i] = rs(); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('a', new THREE.BufferAttribute(a, 1)); return g; })();
-  return { kok, golgeli, agac, zer, T, mal, egr, kaya: () => kaya(rs, 3), kayaM, gorun, ayna, isit, su, suU, yansiyan, gizli };
+  return { kok, golgeli, agac, zer, T, mal, egr, kaya: () => kaya(rs, 3), kayaM, gorun, ayna, isit, su, suU, yansiyan, gizli, sade, zeminSade, seyrelt };
 }

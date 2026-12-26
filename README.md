@@ -7,7 +7,7 @@ Tarayıcıda oynanan dinozor oyunu. **[Oyna](https://ataberkuygur.github.io/nefe
 Beş işaret fişeğini topla, ışığa ulaş. O seni görür ve duyar. Seni koklarken nefesini tut.
 
 - Bilgisayarda, klavye ve fareyle oynanır. Telefonda video açılır.
-- Güçlü bir ekran kartı ister. Yetişemezse çözünürlük kendiliğinden düşer.
+- Güçlü bir ekran kartıyla en iyi görünür. Yetişemezse çözünürlük düşer, orman hafifler.
 - Yaklaşık 18 MB iner. İlk açılışta ekran kartı için hazırlık yapar, yarım dakika kadar sürebilir; sonrakiler hızlıdır.
 
 | Tuş | İş |

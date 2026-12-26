@@ -287,7 +287,7 @@ export async function dinoKur(rend) {
   const parca = {}; for (const ad of ['govde', 'kafa', 'goz', 'ayak', 'kol']) { const m = new THREE.SkinnedMesh(await agOku(ad), deri); m.bind(isk, I4); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.bindMode = 'detached'; m.bindMatrixInverse.copy(I4); kok.add(m); parca[ad] = m; }
   // hafif ag: golge, yansima ve hiz gecislerinde kullanilir
   const hafifP = []; for (const ad of ['govde', 'kafa', 'goz', 'ayak', 'kol']) { const m = new THREE.SkinnedMesh(await agOku('h_' + ad), deri); m.bind(isk, I4); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.bindMode = 'detached'; m.bindMatrixInverse.copy(I4); m.visible = false; kok.add(m); hafifP.push(m); }
-  const hafif = h => { for (const m of hafifP) m.visible = h; for (const k in parca) parca[k].visible = !h; };
+  const hafif = h => { h ||= D.sade; for (const m of hafifP) m.visible = h; for (const k in parca) parca[k].visible = !h; };
   // sert parcalar tek kemige bagli: kemigin cocugu olarak
   const disM = sertMal(true), penM = sertMal(false), ek = (g, mal, kemik, p, q) => { const m = new THREE.Mesh(g, mal); m.position.copy(p).sub(R[K[kemik]]); m.quaternion.copy(q); m.castShadow = m.receiveShadow = true; kem[K[kemik]].add(m); return m; };
   const yonel = (ileri, asagi) => { const z = ileri.clone().normalize(), y = asagi.clone().negate(); y.addScaledVector(z, -y.dot(z)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(y, z), y, z)); };
