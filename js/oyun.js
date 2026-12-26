@@ -3,7 +3,7 @@ import { sahneKur } from './sahne.js'; import { NEFES_ARA } from './avci.js'; im
 const $ = i => document.getElementById(i), kv = $('k'), kis = (x, a, b) => Math.min(b, Math.max(a, x)), aci = a => Math.atan2(Math.sin(a), Math.cos(a));
 const ayar = { hassas: 1, ters: false, gorus: 66, sal: 1, ses: .5, sus: false }; try { Object.assign(ayar, JSON.parse(localStorage.nefesAyar || '{}')); } catch { /* kayit yoksa varsayilan */ }
 async function ac() {
-  const ara = []; { let o = 0; for (let i = 0; i < 40; i++) { const n = await new Promise(requestAnimationFrame); if (o) ara.push(n - o); o = n; } } ara.sort((a, b) => a - b); const ekran = kis(ara[ara.length >> 1], 4, 17); // ekranin kendi kare suresi
+  const ara = []; { let o = 0; for (let i = 0; i < 40; i++) { const n = await new Promise(requestAnimationFrame); if (o) ara.push(n - o); o = n; } } ara.sort((a, b) => a - b); const ekran = kis(ara[ara.length >> 1], 11, 17); // ekranin kendi kare suresi
   // akicilik: kareler yetismezse cozunurluk bir basamak iner, uzun sure yetisirse bir kez geri cikmayi dener. Kare sekli pencereninki
   const BAS = [1920, 1728, 1536, 1344, 1152, 960, 768, 640, 512], olcu = k => { const n = BAS[k] * BAS[k] * .5625, o = kis(innerWidth / Math.max(1, innerHeight), 1, 3.6), h = Math.min(Math.sqrt(n / o), innerHeight * (devicePixelRatio || 1)); return [Math.round(h * o / 2) * 2, Math.round(h / 2) * 2]; };
   let bk = 2, inis = null, dinlen = 0, ol = [], iyi = 0, tavan = 0; // zayif (tumlesik) ekran karti: dusuk cozunurlukten baslar, menude not cikar
