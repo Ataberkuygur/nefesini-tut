@@ -1,0 +1,49 @@
+<!doctype html><html lang="tr"><body class="menu"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Nefesini Tut</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cellipse cx=%2716%27 cy=%2716%27 rx=%2714%27 ry=%2714%27 fill=%27%23d99a2b%27/%3E%3Cellipse cx=%2716%27 cy=%2716%27 rx=%273%27 ry=%2712%27 fill=%27%23111%27/%3E%3C/svg%3E">
+<meta name="description" content="Tarayıcıda oynanan dinozor oyunu. Seni koklarken nefesini tut.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ataberkuygur.github.io/nefesini-tut/"><meta property="og:title" content="Nefesini Tut"><meta property="og:description" content="Seni koklarken nefesini tut. Bilgisayarda, tarayıcıda oynanır."><meta property="og:image" content="https://ataberkuygur.github.io/nefesini-tut/kapak.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="628">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Nefesini Tut"><meta name="twitter:description" content="Seni koklarken nefesini tut. Bilgisayarda, tarayıcıda oynanır."><meta name="twitter:image" content="https://ataberkuygur.github.io/nefesini-tut/kapak.jpg">
+<style>
+html,body{margin:0;height:100%;background:#0c0f0f;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:#f1eee4;user-select:none}
+canvas{display:block;width:100vw;height:100vh}
+#p{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:7vh 6vw;box-sizing:border-box;transition:opacity .35s;background:linear-gradient(75deg,rgba(8,11,11,.86),rgba(8,11,11,.35) 55%,rgba(8,11,11,0))}
+#p.k{opacity:0;pointer-events:none}
+#p h1{font-weight:600;font-size:clamp(34px,5vw,76px);margin:0 0 8px;letter-spacing:-.02em;line-height:1.05}
+#y{font-size:18px;line-height:1.5;max-width:34em}
+#ic{margin-top:26px;display:grid;gap:22px}#ic[hidden]{display:none}
+#ic dl{display:grid;grid-template-columns:auto auto auto auto;gap:7px 16px;margin:0;font-size:15px;justify-content:start}#ic dt{font-weight:600}#ic dd{margin:0 22px 0 0;color:#cfcbbd}
+#ic label{display:flex;align-items:center;gap:10px;font-size:15px}#ic input[type=range]{width:150px;accent-color:#ffb45c}#ic input[type=checkbox]{accent-color:#ffb45c;width:17px;height:17px}
+.sr{display:flex;flex-wrap:wrap;gap:12px 28px}
+button{font:inherit;font-size:17px;padding:11px 24px;border:1px solid rgba(241,238,228,.4);background:rgba(8,11,11,.4);color:inherit;border-radius:3px;cursor:pointer}button:hover{background:rgba(241,238,228,.14)}#basla{background:#f1eee4;color:#14120d;border-color:#f1eee4;font-weight:600}#basla:hover{background:#fff}button:focus-visible,input:focus-visible{outline:2px solid #ffb45c;outline-offset:3px}
+#hud,#m,#i{position:fixed;pointer-events:none}#hud{inset:0;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+#pus{position:absolute;top:3.4vh;left:50%;width:min(420px,50vw);margin-left:calc(min(420px,50vw)/-2);height:26px}#pus>*{position:absolute;left:50%;top:0;width:20px;margin-left:-10px;text-align:center;opacity:0;font-size:14px;font-style:normal}
+#pus .f::before,#pus .g::before{content:"";display:inline-block;width:9px;height:9px;background:#ff6a33;transform:rotate(45deg);margin-top:5px;box-shadow:0 0 5px rgba(0,0,0,.6)}#pus .g::before{background:#ffd9a0;border-radius:50%}
+#f{position:absolute;top:calc(3.4vh + 32px);left:0;right:0;text-align:center;font-size:15px}
+#fark{position:absolute;left:50%;top:50%;width:62vh;height:62vh;margin:-31vh;opacity:0}
+#nk{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#f1eee4;opacity:.65}
+#alt{position:absolute;left:50%;bottom:5vh;width:260px;margin-left:-130px;display:grid;gap:9px;font-size:13px}.cb>div{height:3px;background:rgba(241,238,228,.22);margin-top:4px}.cb i{display:block;height:100%;transform-origin:left;background:#f1eee4}#nf{background:#8fd0e0}#dy{background:#ffc46b}
+#t{position:absolute;right:4vw;bottom:5vh;font-size:15px;text-align:right}#t::before{content:"Taş ";}
+#i{left:0;right:0;bottom:22vh;text-align:center;font-size:20px;opacity:0;transition:opacity .2s;text-shadow:0 1px 5px #000}#alk{position:absolute;left:50%;bottom:20.3vh;width:160px;height:3px;margin-left:-80px}#al{display:block;height:100%;background:#ffb45c;transform:scaleX(0);transform-origin:left}
+#m{inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(20px,2vw,30px);line-height:1.5;opacity:0;transition:opacity .5s;white-space:pre-line}#m::first-line{font-size:1.9em}#m.g{color:#fffaf0;align-items:flex-end;padding-bottom:9vh;box-sizing:border-box;text-shadow:0 1px 3px rgba(40,25,8,.9),0 0 22px rgba(50,32,12,.75)}
+#ipk{margin:14px 0 0;max-width:36em;font-size:15px;line-height:1.5;color:#ffd9a0}
+#tel{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:#0c0f0f;line-height:1.5;font-size:17px}#tel[hidden]{display:none}#tel h1{margin:0;font-size:38px;line-height:1.05}#tel p{margin:0}#tel video{width:100%;max-height:60vh;border-radius:8px;background:#000}
+#p:not(.k)~#x,body.menu #hud,body.menu #i{display:none}
+</style>
+<canvas id="k"></canvas>
+<div id="hud"><div id="pus"></div><div id="f"></div><div id="nk"></div>
+<svg id="fark" viewBox="-150 -150 300 300"><path d="M-52 -123A134 134 0 0 1 52 -123" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="7" stroke-linecap="round"/><path d="M-52 -123A134 134 0 0 1 52 -123" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" pathLength="1" style="stroke-dasharray:var(--d) 2;stroke-dashoffset:0"/></svg>
+<div id="alt"><div class="cb" id="nfk">Nefes<div><i id="nf"></i></div></div><div class="cb" id="dyk">Dayanıklılık<div><i id="dy"></i></div></div><div class="cb">Ses<div><i id="s"></i></div></div></div><div id="t"></div><div id="alk"><i id="al"></i></div></div>
+<div id="i" role="status"></div><div id="m" role="status"></div>
+<div id="p"><h1>Nefesini Tut</h1><div id="y">Orman kuruluyor…</div><p id="ipk" hidden></p><div id="ic" hidden>
+<div class="sr"><button id="basla">Başla</button><button id="tam">Tam ekran</button><button id="bastan" hidden>Baştan</button></div>
+<dl><dt>WASD</dt><dd>yürü</dd><dt>Shift</dt><dd>koş</dd><dt>C</dt><dd>çömel</dd><dt>Boşluk</dt><dd>zıpla, çömelince nefesini tut</dd><dt>E</dt><dd>fişeği al</dd><dt>Sol tık, G</dt><dd>taş at, dikkatini dağıt</dd><dt>Fare</dt><dd>bak</dd><dt>Esc, P</dt><dd>duraklat</dd><dt>M</dt><dd>sesi kapat</dd></dl>
+<div class="sr"><label>Ses <input type="range" id="sesd" min="0" max="1" step=".02"></label><label><input type="checkbox" id="sus"> Sessiz</label></div>
+<div class="sr"><label>Fare hızı <input type="range" id="hassas" min=".3" max="2.5" step=".05"></label><label>Görüş açısı <input type="range" id="gorus" min="52" max="82" step="1"></label><label><input type="checkbox" id="ters"> Dikey ters</label><label><input type="checkbox" id="sal"> Baş sallanması</label></div></div></div>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.min.js"}}</script>
+<div id="tel" hidden><h1>Nefesini Tut</h1><video src="tanitim.mp4" poster="kapak.jpg" controls playsinline preload="none"></video><p>Bu oyun klavye ve fareyle oynanıyor. Oynamak için bu bağlantıyı bilgisayarda aç.</p></div>
+<script type="module">
+// Dokunmatik cihazda (fare yok) oyun hic inmez: video ve not gosterilir
+const $ = i => document.getElementById(i);
+if (!matchMedia('(any-pointer: fine)').matches) { $('p').hidden = true; $('p').style.display = 'none'; $('tel').hidden = false; }
+else if (!document.createElement('canvas').getContext('webgl2') || !window.DecompressionStream) $('y').textContent = 'Bu tarayıcı oyunu açamıyor. Güncel Chrome ya da Edge ile dene.';
+else import('./js/oyun.js').catch(e => { $('y').textContent = 'Açılamadı: ' + e.message + '. Sayfayı yenile.'; console.error(e); });
+</script></html>
